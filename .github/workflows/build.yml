@@ -1,0 +1,73 @@
+name: Build Caddy
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Prepare image
+        id: vars
+        run: |
+          {
+            echo "image=ghcr.io/theo546/caddy"
+            echo "package=caddy"
+            echo "build=$(date -u +'%Y%m%d%H%M%S')"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - uses: docker/metadata-action@v6
+        id: meta
+        with:
+          images: ${{ steps.vars.outputs.image }}
+          tags: |
+            type=raw,value=latest
+            type=raw,value=build-${{ steps.vars.outputs.build }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          pull: true
+          no-cache: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Delete images older than 30 days
+        if: ${{ success() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ steps.vars.outputs.package }}
+        run: |
+          owner="$GITHUB_REPOSITORY_OWNER"
+          cutoff="$(date -u -d '30 days ago' +'%Y-%m-%dT%H:%M:%SZ')"
+
+          if gh api "orgs/$owner" --silent 2>/dev/null; then
+            versions="orgs/$owner/packages/container/$PACKAGE/versions"
+          else
+            versions="users/$owner/packages/container/$PACKAGE/versions"
+          fi
+
+          gh api --paginate "$versions?per_page=100" \
+            --jq ".[] | select(.created_at < \"$cutoff\") | .id" |
+            while read -r id; do
+              gh api --method DELETE "$versions/$id"
+            done
