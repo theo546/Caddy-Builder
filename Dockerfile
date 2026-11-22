@@ -9,7 +9,8 @@ RUN xcaddy build latest \
     --with github.com/hslatman/caddy-crowdsec-bouncer/layer4@main \
     --with github.com/caddyserver/replace-response@master \
     --with github.com/mholt/caddy-ratelimit@master \
-    --with github.com/caddyserver/cache-handler@master
+    --with github.com/caddyserver/cache-handler@master \
+    --with github.com/darkweak/storages/simplefs/caddy@main
 
 FROM caddy:alpine
 
