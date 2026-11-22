@@ -6,7 +6,10 @@ RUN xcaddy build latest \
     --with github.com/caddyserver/transform-encoder@master \
     --with github.com/hslatman/caddy-crowdsec-bouncer/http@main \
     --with github.com/hslatman/caddy-crowdsec-bouncer/appsec@main \
-    --with github.com/hslatman/caddy-crowdsec-bouncer/layer4@main
+    --with github.com/hslatman/caddy-crowdsec-bouncer/layer4@main \
+    --with github.com/caddyserver/replace-response@master \
+    --with github.com/mholt/caddy-ratelimit@master \
+    --with github.com/caddyserver/cache-handler@master
 
 FROM caddy:alpine
 
