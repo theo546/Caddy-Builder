@@ -56,6 +56,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE: ${{ steps.vars.outputs.package }}
+        shell: bash # with pipefail, to fail when the images can't be listed
         run: |
           owner="$GITHUB_REPOSITORY_OWNER"
           cutoff="$(date -u -d '30 days ago' +'%Y-%m-%dT%H:%M:%SZ')"

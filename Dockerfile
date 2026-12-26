@@ -4,9 +4,8 @@ RUN xcaddy build latest \
     --with github.com/mholt/caddy-l4@master \
     --with github.com/patrickeasters/caddy-random-delay@main \
     --with github.com/caddyserver/transform-encoder@master \
-    --with github.com/hslatman/caddy-crowdsec-bouncer/http@main \
-    --with github.com/hslatman/caddy-crowdsec-bouncer/appsec@main \
-    --with github.com/hslatman/caddy-crowdsec-bouncer/layer4@main \
+    --with github.com/theo546/caddy-crowdsec-bouncer-next@main \
+    --with github.com/theo546/caddy-crowdsec-bouncer-next/layer4@main \
     --with github.com/caddyserver/replace-response@master \
     --with github.com/mholt/caddy-ratelimit@master \
     --with github.com/caddyserver/cache-handler@master \
